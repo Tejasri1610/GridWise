@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GridWise – Dashboard Overview</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">⚡ GridWise</div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Dashboard Overview</a></li>
+      <li><a href="forecast.html">Forecasting Insights</a></li>
+      <li><a href="renewable.html">Renewable & Flow</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <!-- Filters -->
+    <div class="filters">
+      <label>Start Date: <input type="date" id="startDate" value="2025-08-26"></label>
+      <label>End Date: <input type="date" id="endDate" value="2025-10-26"></label>
+      <button id="applyBtn">Apply</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-container">
+      <div class="kpi-card">
+        <h4>⚡Total Energy Demand</h4>
+        <p id="totalDemandCard">--</p>
+      </div>
+      <div class="kpi-card">
+        <h4>🌱 % Renewable Contribution</h4>
+        <p id="percRenewableCard">--</p>
+      </div>
+      <div class="kpi-card">
+        <h4>📅 Highest Demand Day</h4>
+        <p id="highestDayCard">--</p>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="charts">
+      <div class="chart-card full">
+        <canvas id="dashboardChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary">
+      <p id="totalSummary">Select a date range and click Apply to view KPIs and chart.</p>
+    </div>
+  </div>
+
+  <script>
+    // --- Generate 2 months of hourly data ---
+    const allData = [];
+    const startDate = new Date("2025-08-26T00:00");
+    const totalHours = 24*62;
+
+    for(let i=0;i<totalHours;i++){
+      let d = new Date(startDate);
+      d.setHours(d.getHours()+i);
+      allData.push({
+        Date:d,
+        ENGLAND_WALES_DEMAND:19000 + Math.floor(Math.random()*5000),
+        Wind_Generation:2000 + Math.floor(Math.random()*1500),
+        Solar_Generation:1000 + Math.floor(Math.random()*800)
+      });
+    }
+
+    // --- Chart.js ---
+    const ctx = document.getElementById("dashboardChart").getContext("2d");
+    const dashboardChart = new Chart(ctx,{
+      type:"line",
+      data:{ labels:[], datasets:[{
+        label:"Total Demand (MW)",
+        data:[],
+        borderColor:"#00b4d8",
+        fill:false,
+        tension:0.4
+      }]},
+      options:{ responsive:true, maintainAspectRatio:false }
+    });
+
+    // --- Apply button ---
+    document.getElementById("applyBtn").addEventListener("click", function(){
+      const startInput = document.getElementById("startDate").value;
+      const endInput = document.getElementById("endDate").value;
+      const start = startInput ? new Date(startInput) : null;
+      const end = endInput ? new Date(endInput) : null;
+
+      const filtered = allData.filter(r=>{
+        const dOnly = new Date(r.Date.getFullYear(), r.Date.getMonth(), r.Date.getDate());
+        const startOnly = start ? new Date(start.getFullYear(), start.getMonth(), start.getDate()) : null;
+        const endOnly = end ? new Date(end.getFullYear(), end.getMonth(), end.getDate()) : null;
+        return (!startOnly || dOnly>=startOnly) && (!endOnly || dOnly<=endOnly);
+      });
+
+      if(filtered.length===0){ alert("No data in selected range!"); return; }
+
+      // Last 24 hours for chart
+      const hist = filtered.slice(-24);
+      const labels = hist.map(r=>r.Date.toLocaleString());
+      const data = hist.map(r=>r.ENGLAND_WALES_DEMAND);
+
+      dashboardChart.data.labels = labels;
+      dashboardChart.data.datasets[0].data = data;
+      dashboardChart.update();
+
+      // KPIs
+      const totalDemand = filtered.reduce((sum,r)=>sum+r.ENGLAND_WALES_DEMAND,0);
+      const totalRenewable = filtered.reduce((sum,r)=>sum+r.Wind_Generation+r.Solar_Generation,0);
+      const percRenewable = ((totalRenewable/totalDemand)*100).toFixed(2);
+
+      const dailyTotals = {};
+      filtered.forEach(r=>{
+        const day = r.Date.toISOString().split('T')[0];
+        dailyTotals[day] = (dailyTotals[day]||0)+r.ENGLAND_WALES_DEMAND;
+      });
+      const highestDay = Object.keys(dailyTotals).reduce((a,b)=>dailyTotals[a]>dailyTotals[b]?a:b);
+
+      document.getElementById("totalDemandCard").innerText = totalDemand + " MW";
+      document.getElementById("percRenewableCard").innerText = percRenewable + " %";
+      document.getElementById("highestDayCard").innerText = highestDay;
+      document.getElementById("totalSummary").innerText = `Showing data on last day ${endInput}.`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridWise – Renewable & Flow Analysis</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script> <!-- added -->
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">⚡ GridWise</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard Overview</a></li>
+      <li><a href="forecast.html">Forecasting Insights</a></li>
+      <li><a href="renewable.html" class="active">Renewable & Flow</a></li>
+    </ul>
+    <button class="theme-toggle">🌗</button>
+  </nav>
+
+  <section class="charts">
+    <div class="chart-card">
+      <h3>Renewable Energy Contribution</h3>
+      <canvas id="pieChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Interconnector Flow (Import vs Export)</h3>
+      <canvas id="flowChart"></canvas>
+    </div>
+  </section>
+
+  <section class="summary">
+    <p>UK exported <strong>5% more</strong> electricity this week due to high wind generation.</p>
+  </section>
+
+  <footer>
+    <p>© 2025 GridWise | Renewable Analysis</p>
+  </footer>
+
+  <script src="js/renewable.js"></script>
+</body>
+</html>
